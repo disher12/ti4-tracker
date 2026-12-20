@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TI4 game night tracker</title>
+<meta name="claude:search" content="A phone-friendly companion for a five-player Twilight Imperium 4 game with Prophecy of Kings. It deals random faction choices for a draft, saves each player's faction and color, and tracks technologies, unit upgrades, leaders, relics, victory points and laws in play. Shows each faction's special abilities and who owns any given technology. Space-themed dark layout like a board game helper app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d1f;--bg2:#1c1530;--bg3:#271d42;--line:#3a2e5c;--ink:#efe9ff;--dim:#b3a8d1;--acc:#ff7a59;--g:#3fbf6a;--b:#4b8df0;--y:#f0c93a;--r:#e5484d;--u:#a99bd0;--x:#d5d5d5}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.disp{font-family:"Saira Semi Condensed",Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:24px;margin:28px 0 10px}
+h3{font-size:18px}
+p{margin:6px 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));background:rgb(18 13 31/.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header h1{font-size:20px;flex:1;white-space:nowrap}
+header #who{width:auto;flex:none;padding:8px 12px}
+header h1 span{color:var(--acc)}
+#who{background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px}
+main{max-width:860px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-left)) 24px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#0d0918;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;color:var(--dim);text-decoration:none;font-size:12px;font-weight:600;min-height:56px}
+nav a svg{width:24px;height:24px}
+nav a[aria-current=page]{color:var(--acc)}
+.banner{margin:12px 0;padding:10px 14px;border-radius:12px;background:#3a2210;border:1px solid #7a4a1e;font-size:14px}
+.banner.info{background:var(--bg2);border-color:var(--line)}
+.hero{margin:0 calc(-1 * max(14px,env(safe-area-inset-left)));padding:22px 16px 18px;background:radial-gradient(circle at 80% 10%,rgb(255 122 89/.18),transparent 45%),radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff8,transparent),radial-gradient(1px 1px at 40% 80%,#fff6,transparent),radial-gradient(1.5px 1.5px at 90% 40%,#fffa,transparent),linear-gradient(180deg,#24183f,#120d1f);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero .emb{flex:none;width:clamp(96px,28vw,150px);height:auto}
+.hero .txt{flex:1 1 200px}
+.hero h2{font-size:clamp(30px,7vw,44px);margin:0}
+.kick{color:var(--dim);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--bg3);font-size:13px;font-weight:600;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none;border:1px solid #fff4}
+.vp{display:flex;align-items:center;gap:8px;margin-top:10px}
+.vp b{font:700 44px/1 "Saira Semi Condensed",sans-serif;min-width:2ch;text-align:center}
+.step{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg3);font-size:22px;line-height:1}
+.step:disabled{opacity:.35}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.ab h3{color:var(--acc);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.btn{min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--acc);color:#1b0f0a;font-weight:700}
+.btn.ghost{background:var(--bg3);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:#5a1d22;color:#ffd9d9;border:1px solid #9b3038}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tech{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tech:first-child{border-top:0}
+.tog{flex:none;width:36px;height:36px;border-radius:10px;border:2px solid var(--cc);background:transparent;color:#120d1f;font-weight:800;font-size:18px}
+.tog[aria-pressed=true]{background:var(--cc)}
+.tog:disabled{cursor:default}
+.tech details{flex:1}
+summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:36px}
+summary::-webkit-details-marker{display:none}
+.tn{font-weight:600}
+.tech.off .tn{color:var(--dim)}
+.pips{display:inline-flex;gap:3px}
+.pip{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);display:inline-block}
+.tag{font-size:12px;padding:1px 7px;border-radius:6px;background:#2b3b22;color:#bfe8a6;font-weight:600}
+.tag.pok{background:#2a2346;color:#c9b8ff}
+.desc{color:var(--dim);font-size:14px;margin:2px 0 4px}
+.c-g{--cc:var(--g)}.c-b{--cc:var(--b)}.c-y{--cc:var(--y)}.c-r{--cc:var(--r)}.c-u{--cc:var(--u)}.c-x{--cc:var(--x)}
+.sec-h{display:flex;align-items:center;gap:8px;margin:14px 0 2px;font:700 15px "Saira Semi Condensed",sans-serif;color:var(--cc)}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.counts span{display:inline-flex;align-items:center;gap:5px;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:8px 12px;min-height:40px;font-size:14px;color:var(--dim)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1b0f0a;font-weight:700}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.lead:first-of-type{border-top:0}
+.ctr{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 0}
+.ctr b{min-width:2.5ch;text-align:center;font:700 22px "Saira Semi Condensed",sans-serif}
+.relics{display:flex;flex-wrap:wrap;gap:8px}
+.relics button{border:1px solid var(--line);background:var(--bg3);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px;color:var(--dim)}
+.relics button[aria-pressed=true]{background:#4a3a12;border-color:var(--y);color:var(--y);font-weight:700}
+textarea,input[type=text],select{width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+textarea{min-height:80px;resize:vertical}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.colors button{min-height:52px;border-radius:12px;border:2px solid transparent;font-weight:700;font-size:14px;color:#fff;text-shadow:0 1px 2px #000a}
+.colors button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
+.colors button:disabled{opacity:.3}
+.pcard{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit}
+.pcard .emb{flex:none;width:64px;height:64px}
+.pcard .big{font:700 34px/1 "Saira Semi Condensed",sans-serif;margin-left:auto;text-align:center}
+.pcard .big small{display:block;font:500 11px Inter,sans-serif;color:var(--dim)}
+.owners{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.own{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;text-shadow:0 1px 2px #000a}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin-top:10px}
+.filters button{flex:none;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px;color:var(--dim)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.offer{border:2px solid var(--line)}
+.offer.picked{border-color:var(--acc);box-shadow:0 0 0 3px rgb(255 122 89/.2)}
+.offer .top{display:flex;gap:12px;align-items:center}
+.offer .top .emb{width:72px;height:72px;flex:none}
+.offer ul{margin:6px 0;padding-left:18px;font-size:14px}
+.offer li{margin:4px 0}
+.status{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.status div:nth-child(even){text-align:end}
+.incl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:6px}
+.incl label{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--bg3);border-radius:8px;font-size:14px;min-height:40px}
+.incl input{width:20px;height:20px;accent-color:var(--acc)}
+.law{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.x{border:0;background:transparent;color:var(--dim);font-size:22px;width:40px;height:40px}
+.muted{color:var(--dim);font-size:14px}
+.ref{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px}
+.ref dt{color:var(--dim)}.ref dd{margin:0;font-weight:600}
+#pickme{position:fixed;inset:0;z-index:20;background:rgb(10 7 20/.94);display:grid;place-items:center;padding:20px}
+#pickme .box{width:min(100%,380px);text-align:center}
+#pickme h2{font-size:32px;margin-bottom:6px}
+#pickme .who{display:grid;gap:10px;margin-top:18px}
+#pickme .who button{min-height:56px;font-size:20px}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;z-index:30;display:none}
+@media(prefers-reduced-motion:no-preference){.tog,.btn,.seg button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+  <h1 class="disp">TI4 <span>game night</span></h1>
+  <select id="who" aria-label="Who are you?"></select>
+</header>
+<main id="main"><p class="muted" style="margin-top:20px">Loading the galaxy…</p></main>
+<nav id="nav">
+  <a href="#draft" data-v="draft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/></svg>Draft</a>
+  <a href="#board" data-v="board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><circle cx="12" cy="12" r="3"/></svg>My board</a>
+  <a href="#table" data-v="table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M12 20c0-3 2-5 4-5s6 2 6 5"/></svg>Table</a>
+  <a href="#techs" data-v="techs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l3 8M16 7.5l-3 8"/></svg>Who has it</a>
+  <a href="#game" data-v="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Game</a>
+</nav>
+<div id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
