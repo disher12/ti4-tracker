@@ -3,7 +3,7 @@
 
 window.TI = {};
 
-TI.PLAYERS = ['Chad', 'Bret', 'Shane', 'Jeremy', 'Steve'];
+TI.PLAYERS = ['Chad', 'Bret', 'Shane', 'Jeremy', 'Steve', 'Nate'];
 
 TI.COLORS = [
   { id: 'black', n: 'Black', hex: '#3a3a3a' },
